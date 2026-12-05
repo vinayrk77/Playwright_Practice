@@ -1,0 +1,52 @@
+import{test, expect, Locator} from "@playwright/test"
+import { join } from "node:path";
+
+test("Extract product details", async({page})=>{
+
+    await page.goto('https://www.scrapingcourse.com/ecommerce');
+    await expect(page).toHaveTitle('Ecommerce Test Site to Learn Web Scraping – ScrapingCourse.com');
+
+    const allProducts:Locator = page.locator('#product-list');
+    const productName = await allProducts.locator('.product-name').allInnerTexts();
+    console.log(productName);
+    const productPrice = await allProducts.locator('[data-products="price"]').allInnerTexts();
+    console.log(productPrice);
+    //Store the extracted prices in a number[] array.
+    const prices: number[] = [];
+    for(const price of productPrice){
+        const convertedPrice = Number(price.replace('$', ''));
+        prices.push(convertedPrice);
+    }
+    console.log(prices);
+
+    //Count how many products cost more than $50.
+    let count = 0;
+    for(let price of prices){
+        if(price > 50){
+            count++
+        }
+    }
+    console.log("products that cost more than $50 are", count);    
+    //Print the product names and prices, followed by the count.
+    for(let i=0; i<productName.length; i++){
+        console.log(`Product: ${productName[i]} | Prices: ${productPrice[i]}`);
+    }
+});
+
+test.only("Select the days", async({page})=>{
+    await page.goto('https://testautomationpractice.blogspot.com/');
+    await expect(page).toHaveTitle('Automation Testing Practice');
+
+    const daysToSelect = ['Monday', 'Wednesday', 'Friday'];
+    const checkBoxes = daysToSelect.map(days => page.getByLabel(days));
+    let count = 0;
+
+    for(let day of checkBoxes){
+        await day.check();
+        await expect(day).toBeChecked();
+        count++
+    }
+    console.log('Checkboxes selected are:', count);
+    console.log('Selected days are:',daysToSelect.join(", "));
+    console.log('Total count:', count);
+});

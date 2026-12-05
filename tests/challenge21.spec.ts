@@ -559,7 +559,7 @@ test("Verify file upload", async({page})=>{
     expect(fileName).toContain('Day28-dialogs+and+frames.pdf');
 });
 
-test.only("Add products to cart", async({page})=>{
+test("Add products to cart", async({page})=>{
     await page.goto('https://www.automationexercise.com/');
     await expect(page.getByRole('link', {name: 'Home'})).toBeVisible();
     await page.getByRole('link', {name: 'Products'}).click();
@@ -568,17 +568,89 @@ test.only("Add products to cart", async({page})=>{
     await page.locator('#submit_search').click();
     await expect(page.getByRole('heading', {name: 'Searched Products'})).toBeVisible();
 
-    const product = page.locator('.col-sm-4');
+    const product = page.locator('.product-image-wrapper');
     const productNames = await product.locator('.product-overlay p').allInnerTexts();
     console.log(productNames);
     expect(await product.count()).toBeGreaterThan(0);
 
-    const firstProduct = page.locator('.overlay-content').filter({hasText: 'Sleeveless Dress'});
+    const firstProduct = page.locator('.product-image-wrapper').filter({hasText: 'Sleeveless Dress'});
     await firstProduct.hover();
-    firstProduct.locator('.product-overlay a i').filter({hasText: 'Add to cart'}).click();
+    await firstProduct.locator('.product-overlay a.add-to-cart').click();
+
+    await page.locator('.modal-content').getByRole('button', {name: 'Continue Shopping'}).click();
+
+    const secondProduct = page.locator('.product-image-wrapper').filter({hasText: 'Stylish Dress'}).first();
+    await secondProduct.hover();
+    await secondProduct.locator('.overlay-content a.add-to-cart').click();
+
+    await page.locator('.modal-content').getByRole('link', {name: 'View Cart'}).click();
+
+    const tableCart = page.locator('#cart_info_table tbody tr');
+    await expect(page.locator('.cart_description').getByRole('link', {name: 'Sleeveless Dress'})).toBeVisible();
+     await expect(page.locator('.cart_description').getByRole('link', {name: 'Stylish Dress'})).toBeVisible();
+    await tableCart.count();
+    await expect(tableCart).toHaveCount(2);
+});
+
+test.only('Find the cheapest flight', async({page})=>{
+    await page.goto('https://blazedemo.com');
+    await expect(page.getByRole('heading', {name: 'Welcome to the Simple Travel Agency!'})).toBeVisible();
+
+    const departure = page.locator('select[name="fromPort"]');
+    await departure.selectOption('Boston');
+    await expect(departure).toHaveValue('Boston');
+
+    const destination = page.locator('select[name="toPort"]');
+    await destination.selectOption('London');
+
+    await page.locator('input[value="Find Flights"]').click();
+
+    await expect(page.getByRole('heading', {name: 'Flights from Boston to London:'})).toBeVisible();
+
+    const allFlights = page.locator('.table tbody tr');
+
+    const alldetails = await allFlights.all();
+    const flights: {flightNumber: string;Airline: string;departureTime: string;arrivalTime: string;price: number;}[] = [];
+
+    for (const flight of alldetails) {
+        const detail = (await flight.locator('td').allInnerTexts()).slice(1);
+        flights.push({
+            flightNumber: detail[0],
+            Airline: detail[1],
+            departureTime: detail[2],
+            arrivalTime: detail[3],
+            price: Number(detail[4].replace(/[$,]/g, '')),
+        });
+    }
+    console.log(flights);
+
+    let cheapestFlight = flights[0];
+    for (let i = 1; i < flights.length; i++) {
+        if (flights[i].price < cheapestFlight.price) {
+            cheapestFlight = flights[i];
+        }
+    }
+    console.log('Cheapest flight is:',cheapestFlight.price);
+    let expensiveFlight = flights[0];
+    for(let i=0; i<flights.length; i++){
+        if(flights[i].price > expensiveFlight.price){
+            expensiveFlight = flights[i];
+        }
+    }
+    console.log('Expensive flight is:', expensiveFlight.price);
+
+    let avgPrice = 0
+    for (let i = 0; i < flights.length; i++) {
+        avgPrice = avgPrice/flights.length;
+    }
+    console.log("Average price is:", avgPrice);
+
+    console.log("Cheapest flight number is:", cheapestFlight.flightNumber);
+    console.log("Cheapest flight number is:", cheapestFlight.Airline);
 
 
-
+    expect(flights.length).toBeGreaterThan(0);
+    expect(cheapestFlight.price).toBeLessThanOrEqual(expensiveFlight.price);
 });
 
 

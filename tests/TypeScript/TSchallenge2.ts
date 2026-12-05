@@ -147,3 +147,79 @@ for(let i=0; i<number.length; i++){
 }
 console.log('Numbers greater than 10 are:',count1);
 console.log("Sum of numbers greater than 10:", sum2);
+
+
+//Problem: Given the following product prices, find the highest price and calculate the total price.]
+const prices: number[] = [450, 250, 800, 350, 600];
+
+let highestPrice = 0;
+let totalPrice = 0;
+for(let i=0; i<prices.length; i++){
+    if(highestPrice <prices[i]){
+        highestPrice = prices[i];
+    }
+    totalPrice = totalPrice + prices[i];
+}
+console.log("Highest Price:", highestPrice);
+console.log("Total Price:", totalPrice);
+
+//array objects
+const employees = [
+    { name: 'Rahul', salary: 25000 },
+    { name: 'Amit', salary: 35000 },
+    { name: 'Priya', salary: 30000 },
+    { name: 'Sneha', salary: 40000 }
+];
+for(const emp of employees){
+    console.log(emp.name);
+}
+let salaries=0;
+for(let sal of employees){
+    salaries = salaries + (sal.salary);
+}
+console.log('Total salary is:',salaries);
+let highestSalary = employees[0];
+for(let i=1; i<employees.length; i++){
+    if(highestSalary.salary < employees[i].salary){
+        highestSalary = employees[i];
+    }
+}
+console.log('Emp with highest salary is:', highestSalary);
+
+//Scenario: Employee salary analysis
+const empSalaryDetails = [
+    { name: 'Rahul', salary: 25000, department: 'QA' },
+    { name: 'Amit', salary: 35000, department: 'Development' },
+    { name: 'Priya', salary: 30000, department: 'QA' },
+    { name: 'Sneha', salary: 40000, department: 'Development' },
+    { name: 'Karan', salary: 28000, department: 'QA' }
+];
+for (const deptQA of empSalaryDetails) {
+    if (deptQA.department === 'QA') {
+        console.log(deptQA.name);
+    }
+}
+// Count how many employees belong to QA.
+let qaEmployeeCount = 0;
+for (const employee of empSalaryDetails) {
+    if (employee.department === 'QA') {
+        qaEmployeeCount++;
+    }
+}
+console.log('Number of QA employees:', qaEmployeeCount);
+//Calculate the total salary of QA employees.
+let totalSal = 0;
+for(const emp of empSalaryDetails){
+    if(emp.department === 'QA'){
+        totalSal = totalSal + (emp.salary)
+    }
+}
+console.log("Total Salary is", totalSal);
+//Find the highest-paid employee in the QA department.
+let highest = 0;
+for(const emp of empSalaryDetails){
+    if(emp.department === 'QA' && emp.salary > highest){
+        highest = emp.salary;
+    }
+}
+console.log('Highest QA salary is:', highest);
