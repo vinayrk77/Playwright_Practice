@@ -223,3 +223,18 @@ for(const emp of empSalaryDetails){
     }
 }
 console.log('Highest QA salary is:', highest);
+
+const employees1 = [
+    { name: 'Rahul', age: 25 },
+    { name: 'Amit', age: 35 },
+    { name: 'Priya', age: 28 }
+];
+for(let names of employees1){
+    console.log(names.name);
+}
+
+const prices1 = [25, 60, 80, 40, 100];
+const sortrdPrices = prices1.filter(prices1 => prices1 > 50);
+console.log(sortrdPrices);
+console.log(sortrdPrices.length);
+

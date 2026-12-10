@@ -67,16 +67,12 @@ test.only("Extract employee data", async({page})=>{
     await page.goto('https://www.webdriveruniversity.com/Data-Table/');
     await expect(page).toHaveTitle('WebDriver | Data Tables');
     const empTable = page.locator('table#t01');
-    const employeeRows = empTable.locator('tr');
-    const employeeNames: string[] = [];
-    const employeeAges: string[] = [];
-    // Store names and ages in separate arrays.
-    for(let i = 1; i < await employeeRows.count(); i++){
-        const cells = await employeeRows.nth(i).locator('td').allInnerTexts();
-        employeeNames.push(`${cells[0]} ${cells[1]}`);
-        employeeAges.push(cells[2]);
+    const employeeRows = await empTable.locator('tr').allInnerTexts();
+    const empFirstName = [];
+    const expLastName = [];
+    const empAge = [];
+    for(let i=0; i<employeeRows.length; i++){
+        let
     }
-    console.log('Employee names:', employeeNames);
-    console.log('Employee ages:', employeeAges);
 
 });
