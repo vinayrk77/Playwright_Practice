@@ -63,16 +63,54 @@ test("Handel dropdowns and extract values", async({page})=>{
     console.log('Total countries:', allCountries.length);
 });
 
-test.only("Extract employee data", async({page})=>{
-    await page.goto('https://www.webdriveruniversity.com/Data-Table/');
+test("Extract employee data", async({page})=>{
+    await page.goto('https://www.webdriveruniversity.com/Data-Table');
     await expect(page).toHaveTitle('WebDriver | Data Tables');
-    const empTable = page.locator('table#t01');
-    const employeeRows = await empTable.locator('tr').allInnerTexts();
-    const empFirstName = [];
-    const expLastName = [];
-    const empAge = [];
-    for(let i=0; i<employeeRows.length; i++){
-        let
+    const empTable = page.locator('#t01 tr');
+    const empDetails = await empTable.all();
+    const empNames: string[] = [];
+    for (const detail of empDetails) {
+        const cells = detail.locator('td');
+        if (await cells.count() === 0) {
+        continue;
     }
+        const names = await cells.nth(0).innerText();
+        empNames.push(names);
+    }
+    console.log("Employee names are",empNames);
+    console.log("Total emp", empNames.length);
+});
 
+test.only('Find first, last and age', async({page})=>{
+    await page.goto('https://www.webdriveruniversity.com/Data-Table');
+    await expect(page).toHaveTitle('WebDriver | Data Tables');
+    const empTable = page.locator('#t01 tr');
+    const details = await empTable.all();
+    const fname: string[] = [];
+    const lastName: string[] = [];
+    const empAge:number[] = []; 
+    for(let emp of details){
+        const cells = emp.locator('td');
+        if(await cells.count() === 0){
+            continue;
+        }
+        const names = await cells.nth(0).innerText();
+        fname.push(names);
+        const lNames = await cells.nth(1).innerText();
+        lastName.push(lNames);
+        const age = await cells.nth(2).innerText();
+        empAge.push(Number(age));
+    }
+    console.log("Employee names are:", fname);
+    console.log("Employee last names are:", lastName);
+    console.log("Employee age is:", empAge);
+    let count = 0;
+    for(let i=0; i<empAge.length; i++){
+        if(empAge[i] > 30){
+            count++;
+            console.log(`${fname[i]} ${lastName[i]} - ${empAge[i]}`);
+        }
+    }
+    console.log("Employee older than 30 are:", count);
+    
 });
