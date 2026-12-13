@@ -81,7 +81,7 @@ test("Extract employee data", async({page})=>{
     console.log("Total emp", empNames.length);
 });
 
-test.only('Find first, last and age', async({page})=>{
+test('Find first, last and age', async({page})=>{
     await page.goto('https://www.webdriveruniversity.com/Data-Table');
     await expect(page).toHaveTitle('WebDriver | Data Tables');
     const empTable = page.locator('#t01 tr');
@@ -112,5 +112,45 @@ test.only('Find first, last and age', async({page})=>{
         }
     }
     console.log("Employee older than 30 are:", count);
-    
+});
+
+test.only("Extract employee first names", async({page})=>{
+    await page.goto("https://demoqa.com/webtables");
+    console.log('Table rows:', await page.locator('table tbody tr').count());
+    console.log('React rows:', await page.locator('.rt-tr-group').count());
+    await expect(page).toHaveTitle('demosite');
+    const empRows = page.locator('table tbody tr');
+    const empNames = await empRows.all();
+    const firstNames:string [] = [];
+    for(let names of empNames){
+        let cells = names.locator('td');
+        const name = await cells.nth(0).innerText();
+        firstNames.push(name); 
+    }
+    console.log("Employee first names are:", firstNames);
+    console.log("Total Employees are:", empNames.length);
+
+    const firstName: string[] = [];
+    const lastNames: string[] = [];
+    const empAge: number[] = [];
+    for(let details of empNames){
+        let cells = details.locator('td');
+        const names = await cells.nth(0).innerText();
+        firstName.push(names);
+        const lastname = await cells.nth(1).innerText();
+        lastNames.push(lastname);
+        const age = await cells.nth(2).innerText();
+        empAge.push(Number(age));
+        }
+    console.log("Employee names are:", firstName);
+    console.log("Employee last names are:", lastNames);
+    console.log("Employees ages are:", empAge);
+
+    let count = 0;
+    for(let i=0; i<empAge.length; i++){
+        if(empAge[i] > 30){
+            count++;
+            console.log(`${firstName[i]} ${lastNames[i]} - ${empAge[i]}`);
+        }
+    }
 });
