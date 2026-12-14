@@ -114,7 +114,7 @@ test('Find first, last and age', async({page})=>{
     console.log("Employee older than 30 are:", count);
 });
 
-test.only("Extract employee first names", async({page})=>{
+test("Extract employee first names", async({page})=>{
     await page.goto("https://demoqa.com/webtables");
     console.log('Table rows:', await page.locator('table tbody tr').count());
     console.log('React rows:', await page.locator('.rt-tr-group').count());
@@ -153,4 +153,16 @@ test.only("Extract employee first names", async({page})=>{
             console.log(`${firstName[i]} ${lastNames[i]} - ${empAge[i]}`);
         }
     }
+});
+
+test.only("Guest user purchase flow", async({page})=>{
+    await page.goto('https://automationteststore.com/');
+    await expect(page).toHaveTitle('A place to practice your automation skills!');
+    const searchField = page.locator('#filter_keyword');
+    await expect(searchField).toBeVisible();
+    await searchField.fill('Skinsheen Bronzer Stick');
+    const searchButton = page.locator('.button-in-search');
+    await searchButton.click();
+    await expect(page).toHaveURL('https://automationteststore.com/index.php?rt=product/product&product_id=50');
+    await expect(page.getByRole('link', {name: 'Skinsheen Bronzer Stick'})).toBeVisible();
 });
