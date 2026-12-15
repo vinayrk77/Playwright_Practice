@@ -165,4 +165,10 @@ test.only("Guest user purchase flow", async({page})=>{
     await searchButton.click();
     await expect(page).toHaveURL('https://automationteststore.com/index.php?rt=product/product&product_id=50');
     await expect(page.getByRole('link', {name: 'Skinsheen Bronzer Stick'})).toBeVisible();
+
+    await expect(page.locator('.productname').filter({hasText: 'Skinsheen Bronzer Stick'})).toBeVisible();
+    await expect(page.locator('.productfilneprice')).toHaveText('$29.50');
+    await page.locator('.cart').click();
+    await expect(page).toHaveURL('https://automationteststore.com/index.php?rt=checkout/cart');
+    await expect(page.locator('.maintext')).toHaveText('Shopping Cart');
 });
