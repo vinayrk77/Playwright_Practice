@@ -155,7 +155,7 @@ test("Extract employee first names", async({page})=>{
     }
 });
 
-test.only("Guest user purchase flow", async({page})=>{
+test("Guest user purchase flow", async({page})=>{
     await page.goto('https://automationteststore.com/');
     await expect(page).toHaveTitle('A place to practice your automation skills!');
     const searchField = page.locator('#filter_keyword');
@@ -171,4 +171,60 @@ test.only("Guest user purchase flow", async({page})=>{
     await page.locator('.cart').click();
     await expect(page).toHaveURL('https://automationteststore.com/index.php?rt=checkout/cart');
     await expect(page.locator('.maintext')).toHaveText('Shopping Cart');
+
+    await expect(page.getByRole('link', {name: 'Skinsheen Bronzer Stick'})).toBeVisible();
+    await expect(page.locator('#cart_quantity50')).toHaveValue('1');
+    await expect(page.locator('.total')).toHaveText('$29.50');
+});
+
+test.only('verify Customer banking transaction', async({page})=>{
+    await page.goto('https://www.globalsqa.com/angularJs-protractor/BankingProject');
+    await expect(page).toHaveTitle('XYZ Bank');
+
+    await page.getByRole('button', {name: 'Bank Manager Login'}).click();
+    await expect(page).toHaveURL('https://www.globalsqa.com/angularJs-protractor/BankingProject/#/manager');
+    await page.getByRole('button', {name: 'Add Customer'}).click();
+    await expect(page).toHaveURL('https://www.globalsqa.com/angularJs-protractor/BankingProject/#/manager/addCust');
+    await page.getByPlaceholder('First Name').fill('Rahul');
+    await page.getByPlaceholder('Last Name').fill('Sharma');
+    await page.getByPlaceholder('Post Code').fill('400001');
+
+    page.once('dialog', async dialog => {
+        console.log("Dialog type is:",dialog.type());
+        expect(dialog.type()).toBe('alert');
+        console.log("Dialog message is", dialog.message());
+        await dialog.accept();
+    });
+    await page.locator('button[type="submit"]').click();
+
+    await page.getByRole('button', {name: 'Open Account'}).click();
+    await expect(page).toHaveURL('https://www.globalsqa.com/angularJs-protractor/BankingProject/#/manager/openAccount');
+    const customer = page.locator('#userSelect');
+    await customer.selectOption('Rahul Sharma');
+    await expect(customer).toHaveValue('6');
+    const currency = page.locator('#currency');
+    await currency.selectOption('Dollar');
+
+    page.once('dialog', async dialog =>{
+        console.log("Dialog type is:", dialog.type());
+        expect(dialog.type()).toBe('alert');
+        console.log("Dialog message is:", dialog.message());
+        await dialog.accept();
+    });
+    await page.getByRole('button', {name: 'Process'}).click();
+
+    await page.getByRole('button', {name: 'Home'}).click();
+    await expect(page).toHaveURL('https://www.globalsqa.com/angularJs-protractor/BankingProject/#/login');
+    await page.getByRole('button', {name: 'Customer Login'}).click();
+    await expect(page).toHaveURL('https://www.globalsqa.com/angularJs-protractor/BankingProject/#/customer');
+    const customerName = page.locator('#userSelect');
+    await customerName.selectOption('Rahul Sharma');
+    await expect(customerName).toContainText('Rahul Sharma');
+    await page.getByRole('button', {name: 'Login'}).click();
+    await expect(page.getByText('Welcome Rahul Sharma !')).toBeVisible();
+    //console.log(await page.locator('.ng-binding').allInnerTexts());
+    const accountLocator = page.locator('.ng-binding').nth(1);
+    await expect(accountLocator).toHaveText('1016');
+    const balanceLocator = page.locator('.ng-binding').nth(2);
+     await expect(balanceLocator).toHaveText('0');
 });
