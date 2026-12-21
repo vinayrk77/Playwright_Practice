@@ -226,5 +226,26 @@ test.only('verify Customer banking transaction', async({page})=>{
     const accountLocator = page.locator('.ng-binding').nth(1);
     await expect(accountLocator).toHaveText('1016');
     const balanceLocator = page.locator('.ng-binding').nth(2);
-     await expect(balanceLocator).toHaveText('0');
+    await expect(balanceLocator).toHaveText('0');
+    await page.getByRole('button', {name: 'Deposit'}).click();
+    await expect(page.getByText('Amount to be Deposited :')).toBeVisible();
+    await page.getByPlaceholder('amount').fill('500');
+    await page.locator('button[type="submit"]').click();
+    await expect(balanceLocator).toHaveText('500');
+    await page.getByRole('button', {name: 'Withdrawl'}).click();
+    await expect(page.getByText('Amount to be Withdrawn :')).toBeVisible();
+    await page.getByPlaceholder('amount').fill('300');
+    await page.locator('button[type="submit"]').click();
+    await expect(balanceLocator).toHaveText('200');
+    await expect(page.getByText('Transaction successful')).toBeVisible();
+    await page.getByRole('button', {name: 'Transactions'}).click();
+
+    const credit = await page.locator('#anchor0 td').nth(1).innerText();
+    console.log('Amount credited is:', credit);
+    expect(credit).toBe('500');
+    const debit = await page.locator('#anchor1 td').nth(1).innerText();
+    console.log('Amount credited is:', debit);
+    expect(debit).toBe('200');
+
+
 });
