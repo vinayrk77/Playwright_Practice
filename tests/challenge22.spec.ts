@@ -177,7 +177,7 @@ test("Guest user purchase flow", async({page})=>{
     await expect(page.locator('.total')).toHaveText('$29.50');
 });
 
-test.only('verify Customer banking transaction', async({page})=>{
+test('verify Customer banking transaction', async({page})=>{
     await page.goto('https://www.globalsqa.com/angularJs-protractor/BankingProject');
     await expect(page).toHaveTitle('XYZ Bank');
 
@@ -246,6 +246,19 @@ test.only('verify Customer banking transaction', async({page})=>{
     const debit = await page.locator('#anchor1 td').nth(1).innerText();
     console.log('Amount credited is:', debit);
     expect(debit).toBe('200');
+});
+
+test.only('validate if Customer opens a new browser window', async({page})=>{
+    await page.goto('https://the-internet.herokuapp.com/windows');
+    await expect(page.getByRole('heading', {name: 'Opening a new window'})).toBeVisible();
+
+    const [newTab] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('link', {name: 'Click Here'}).click()]);
+    await expect(newTab.getByRole('heading', {name: 'New Window'})).toBeVisible();
+    await expect(newTab).toHaveURL('https://the-internet.herokuapp.com/windows/new');
+    await expect(page).toHaveURL('https://the-internet.herokuapp.com/windows');
+    await newTab.close();
+    await expect(page.getByRole('heading', {name: 'Opening a new window'})).toBeVisible();
+
 
 
 });
